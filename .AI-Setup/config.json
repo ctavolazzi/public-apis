@@ -1,0 +1,23 @@
+{
+  "version": "0.4.5",
+  "project_root": "/Users/ctavolazzi/Code/public-apis",
+  "created_at": "2025-03-09 20:58:26",
+  "updated_at": "2025-03-09 20:58:26",
+  "default_work_manager": ".",
+  "work_managers": [
+    {
+      "name": "public-apis",
+      "path": ".",
+      "work_efforts_dir": ".AI-Setup/work_efforts",
+      "use_manager": true,
+      "manager_script": ".AI-Setup/work_efforts/scripts/work_effort_manager.py",
+      "runner_script": ".AI-Setup/work_efforts/scripts/run_work_effort_manager.py",
+      "auto_start": true
+    }
+  ],
+  "default_settings": {
+    "assignee": "AI Assistant",
+    "priority": "medium",
+    "due_date": "+7d"
+  }
+}
