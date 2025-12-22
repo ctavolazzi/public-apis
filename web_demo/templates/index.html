@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>API Explorer · Multi-Domain Dashboard</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 72'%3E%3Ctext y='50'%3E%F0%9F%9A%80%3C/text%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism-tomorrow.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='demo.css') }}">
+  </head>
+  <body>
+    <div class="wiki-shell">
+      <aside class="wiki-sidebar">
+        <div class="sidebar-header">
+          <p class="eyebrow">API Wiki</p>
+          <h1>API Explorer Portal</h1>
+          <p class="sidebar-copy">
+            Query scholarly, financial, food, and fun APIs. Every submission appends a living wiki block.
+          </p>
+        </div>
+        <nav class="sidebar-nav">
+          <h2>Query tools</h2>
+          <ul>
+            <li><a href="#nasa-apod-tool">NASA APOD</a></li>
+            <li><a href="#crossref-tool">Crossref Works</a></li>
+            <li><a href="#arxiv-tool">arXiv Preprints</a></li>
+            <li><a href="#nasa-neo-tool">NASA NEO Feed</a></li>
+            <li><a href="#dog-tool">🐕 Dog Images</a></li>
+            <li><a href="#crypto-tool">💰 Crypto Prices</a></li>
+            <li><a href="#meal-tool">🍽️ Meal Recipes</a></li>
+          </ul>
+        </nav>
+        <section class="sidebar-recent">
+          <h2>Recent queries</h2>
+          <ul id="recent-queries">
+            <li class="recent-empty">No queries yet</li>
+          </ul>
+        </section>
+      </aside>
+
+      <main class="wiki-main">
+        <header class="wiki-header">
+          <h2>Home › API Wiki</h2>
+          <h1>Scholarly API Research Portal</h1>
+          <p>
+            Queue adapters on the left, collect responses in wiki sections on the right. Perfect for comparing
+            scholarly metadata, preprints, and mission data without leaving the browser.
+          </p>
+        </header>
+
+        <section class="wiki-tool" id="nasa-apod-tool">
+          <div class="tool-header">
+            <div>
+              <h3>NASA Astronomy Picture of the Day</h3>
+              <p>Capture APOD cards with optional HD imagery.</p>
+            </div>
+          </div>
+          <form id="nasa-apod-form" class="wiki-form">
+            <div class="form-row">
+              <label for="nasa-apod-date">Date (optional)</label>
+              <input type="date" id="nasa-apod-date" name="date" autocomplete="off" />
+            </div>
+            <div class="form-row">
+              <label for="nasa-apod-quality">Image quality</label>
+              <select id="nasa-apod-quality" name="hd">
+                <option value="">Standard</option>
+                <option value="on">Request HD</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label for="nasa-apod-key">API key (optional)</label>
+              <input id="nasa-apod-key" name="api_key" placeholder="defaults to DEMO_KEY" autocomplete="off" autocapitalize="none" spellcheck="false" />
+            </div>
+            <div class="tool-actions">
+              <button type="submit" class="wiki-btn primary">Add to page</button>
+              <button type="reset" class="wiki-btn ghost">Clear</button>
+              <span class="loading-chip" id="nasa-apod-loading">Loading…</span>
+            </div>
+          </form>
+          <div class="wiki-result-stack" id="nasa-apod-results">
+            <p class="empty-state">No APOD entries yet.</p>
+          </div>
+        </section>
+
+        <section class="wiki-tool" id="crossref-tool">
+          <div class="tool-header">
+            <div>
+              <h3>Crossref Works</h3>
+              <p>Pull bibliographic metadata with optional polite pool email.</p>
+            </div>
+          </div>
+          <form id="crossref-form" class="wiki-form">
+            <div class="form-row">
+              <label for="crossref-query">Query</label>
+              <input id="crossref-query" name="query" placeholder="machine learning" autocomplete="on" autocapitalize="none" spellcheck="false" />
+            </div>
+            <div class="form-row">
+              <label for="crossref-filters">Filters</label>
+              <input id="crossref-filters" name="filters" placeholder="from-pub-date:2023-01-01,type:journal-article" autocomplete="off" autocapitalize="none" spellcheck="false" />
+              <p class="help-text">Comma-separated key:value pairs.</p>
+            </div>
+            <div class="form-row grid">
+              <div>
+                <label for="crossref-rows">Rows</label>
+                <input type="number" id="crossref-rows" name="rows" value="5" min="1" max="100" />
+              </div>
+              <div>
+                <label for="crossref-select">Select fields</label>
+                <input id="crossref-select" name="select" placeholder="title,author,container-title" autocomplete="off" autocapitalize="none" spellcheck="false" />
+              </div>
+            </div>
+            <div class="form-row">
+              <label for="crossref-mailto">Mailto (recommended)</label>
+              <input id="crossref-mailto" name="mailto" placeholder="you@example.com" autocomplete="email" autocapitalize="none" inputmode="email" />
+            </div>
+            <div class="tool-actions">
+              <button type="submit" class="wiki-btn primary">Add search</button>
+              <span class="loading-chip" id="crossref-loading">Loading…</span>
+            </div>
+          </form>
+          <div class="wiki-result-stack" id="crossref-results">
+            <p class="empty-state">No Crossref searches yet.</p>
+          </div>
+        </section>
+
+        <section class="wiki-tool" id="arxiv-tool">
+          <div class="tool-header">
+            <div>
+              <h3>arXiv Preprints</h3>
+              <p>Query Atom feeds with pagination and sort controls.</p>
+            </div>
+          </div>
+          <form id="arxiv-form" class="wiki-form">
+            <div class="form-row">
+              <label for="arxiv-query">Search query *</label>
+              <input id="arxiv-query" name="search_query" value="cat:cs.AI" required autocomplete="on" autocapitalize="none" spellcheck="false" />
+              <p class="help-text">Examples: <code>cat:cs.AI</code>, <code>au:Knuth</code>, <code>ti:"graph neural networks"</code></p>
+            </div>
+            <div class="form-row grid">
+              <div>
+                <label for="arxiv-start">Start index</label>
+                <input type="number" id="arxiv-start" name="start" value="0" min="0" />
+              </div>
+              <div>
+                <label for="arxiv-max">Max results</label>
+                <input type="number" id="arxiv-max" name="max_results" value="5" min="1" max="50" />
+              </div>
+            </div>
+            <div class="form-row grid">
+              <div>
+                <label for="arxiv-sortby">Sort by</label>
+                <select id="arxiv-sortby" name="sort_by">
+                  <option value="submittedDate">Submitted date</option>
+                  <option value="lastUpdatedDate">Last updated date</option>
+                </select>
+              </div>
+              <div>
+                <label for="arxiv-sortorder">Sort order</label>
+                <select id="arxiv-sortorder" name="sort_order">
+                  <option value="descending">Descending</option>
+                  <option value="ascending">Ascending</option>
+                </select>
+              </div>
+            </div>
+            <div class="tool-actions">
+              <button type="submit" class="wiki-btn primary">Add search</button>
+              <span class="loading-chip" id="arxiv-loading">Loading…</span>
+            </div>
+          </form>
+          <div class="wiki-result-stack" id="arxiv-results">
+            <p class="empty-state">No arXiv pulls yet.</p>
+          </div>
+        </section>
+
+        <section class="wiki-tool" id="nasa-neo-tool">
+          <div class="tool-header">
+            <div>
+              <h3>NASA Near Earth Objects</h3>
+              <p>Summaries highlight hazardous approaches with diameter stats.</p>
+            </div>
+          </div>
+          <form id="nasa-neo-form" class="wiki-form">
+            <div class="form-row grid">
+              <div>
+                <label for="nasa-neo-start">Start date</label>
+                <input type="date" id="nasa-neo-start" name="start_date" autocomplete="off" />
+              </div>
+              <div>
+                <label for="nasa-neo-end">End date</label>
+                <input type="date" id="nasa-neo-end" name="end_date" autocomplete="off" />
+              </div>
+            </div>
+            <p class="help-text preset-row">
+              Recommended 2-day window ending today.
+              <button type="button" class="wiki-btn ghost" id="neo-window-btn">Use recommended dates</button>
+            </p>
+            <div class="form-row">
+              <label for="nasa-neo-key">API key (optional)</label>
+              <input id="nasa-neo-key" name="api_key" placeholder="defaults to DEMO_KEY" autocomplete="off" autocapitalize="none" spellcheck="false" />
+            </div>
+            <div class="tool-actions">
+              <button type="submit" class="wiki-btn primary">Add feed</button>
+              <span class="loading-chip" id="nasa-neo-loading">Loading…</span>
+            </div>
+          </form>
+          <div class="wiki-result-stack" id="nasa-neo-results">
+            <p class="empty-state">No NEO feeds yet.</p>
+          </div>
+        </section>
+
+        <section class="wiki-tool" id="dog-tool">
+          <div class="tool-header">
+            <div>
+              <h3>🐕 Dog CEO - Random Dog Images</h3>
+              <p>Get random dog images from Stanford Dogs Dataset.</p>
+            </div>
+          </div>
+          <form id="dog-form" class="wiki-form">
+            <div class="form-row">
+              <label for="dog-breed">Breed (optional)</label>
+              <input id="dog-breed" name="breed" placeholder="e.g., husky, retriever, beagle" autocomplete="off" autocapitalize="none" spellcheck="false" />
+              <p class="help-text">Leave empty for any random breed.</p>
+            </div>
+            <div class="form-row">
+              <label for="dog-count">Number of images</label>
+              <input type="number" id="dog-count" name="count" value="1" min="1" max="10" />
+            </div>
+            <div class="tool-actions">
+              <button type="submit" class="wiki-btn primary">Fetch dogs</button>
+              <button type="reset" class="wiki-btn ghost">Clear</button>
+              <span class="loading-chip" id="dog-loading">Loading…</span>
+            </div>
+          </form>
+          <div class="wiki-result-stack" id="dog-results">
+            <p class="empty-state">No dog images yet.</p>
+          </div>
+        </section>
+
+        <section class="wiki-tool" id="crypto-tool">
+          <div class="tool-header">
+            <div>
+              <h3>💰 CoinGecko - Cryptocurrency Prices</h3>
+              <p>Real-time cryptocurrency price data.</p>
+            </div>
+          </div>
+          <form id="crypto-form" class="wiki-form">
+            <div class="form-row">
+              <label for="crypto-coins">Coin IDs</label>
+              <input id="crypto-coins" name="coins" placeholder="bitcoin,ethereum,cardano" value="bitcoin,ethereum" autocomplete="off" autocapitalize="none" spellcheck="false" />
+              <p class="help-text">Comma-separated coin IDs (lowercase).</p>
+            </div>
+            <div class="form-row">
+              <label for="crypto-currency">vs Currency</label>
+              <select id="crypto-currency" name="vs_currency">
+                <option value="usd">USD</option>
+                <option value="eur">EUR</option>
+                <option value="gbp">GBP</option>
+                <option value="jpy">JPY</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label>
+                <input type="checkbox" name="include_market_cap" />
+                Include market cap
+              </label>
+              <label>
+                <input type="checkbox" name="include_24h_change" />
+                Include 24h change
+              </label>
+            </div>
+            <div class="tool-actions">
+              <button type="submit" class="wiki-btn primary">Get prices</button>
+              <button type="reset" class="wiki-btn ghost">Clear</button>
+              <span class="loading-chip" id="crypto-loading">Loading…</span>
+            </div>
+          </form>
+          <div class="wiki-result-stack" id="crypto-results">
+            <p class="empty-state">No crypto data yet.</p>
+          </div>
+        </section>
+
+        <section class="wiki-tool" id="meal-tool">
+          <div class="tool-header">
+            <div>
+              <h3>🍽️ TheMealDB - Recipe Search</h3>
+              <p>Search for meal recipes with ingredients and instructions.</p>
+            </div>
+          </div>
+          <form id="meal-form" class="wiki-form">
+            <div class="form-row">
+              <label for="meal-query">Search meals</label>
+              <input id="meal-query" name="query" placeholder="e.g., chicken, pasta, curry" autocomplete="off" />
+            </div>
+            <div class="form-row">
+              <label>
+                <input type="checkbox" name="random" id="meal-random" />
+                Get random meal instead
+              </label>
+            </div>
+            <div class="form-row">
+              <label for="meal-key">API key (optional)</label>
+              <input id="meal-key" name="api_key" placeholder="defaults to test key" autocomplete="off" autocapitalize="none" spellcheck="false" />
+            </div>
+            <div class="tool-actions">
+              <button type="submit" class="wiki-btn primary">Search recipes</button>
+              <button type="reset" class="wiki-btn ghost">Clear</button>
+              <span class="loading-chip" id="meal-loading">Loading…</span>
+            </div>
+          </form>
+          <div class="wiki-result-stack" id="meal-results">
+            <p class="empty-state">No meals yet.</p>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/prism.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-json.min.js"></script>
+    <script type="module" src="{{ url_for('static', filename='demo.js') }}"></script>
+  </body>
+</html>
